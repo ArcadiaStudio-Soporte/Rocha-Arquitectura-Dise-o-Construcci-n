@@ -1,0 +1,46 @@
+@import "tailwindcss";
+
+@theme {
+  --color-bg: #EBE6D3;
+  --color-surface: #E3DCC7;
+  --color-primary: #151310;
+  --color-primary-light: #3A342B;
+  --color-ink: #26221C;
+  --color-muted: #6E6656;
+  --color-line: #D8CFB6;
+
+  --font-display: "League Spartan", sans-serif;
+}
+
+html,
+body {
+  background-color: #EBE6D3;
+  font-family: "League Spartan", sans-serif;
+  margin: 0;
+  padding: 0;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(1.75rem);
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+.rise {
+  opacity: 0;
+  animation: rise 1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rise {
+    animation: none;
+    opacity: 1;
+  }
+}
