@@ -245,7 +245,7 @@ function PrediosTZ() {
         <div className="relative w-full mt-[4rem]">
           <img src="/img/Hero_Img_Rocha.jpg" alt="Predio de 5 hectáreas en Tolcayuca, Hidalgo" className="w-full aspect-16/9 object-cover" />
 
-          <div className="absolute right-4 bottom-4 md:right-8 md:bottom-8 lg:bottom-auto lg:top-1/2 lg:-translate-y-1/2 w-40 sm:w-56 md:w-72 lg:w-[26rem] xl:w-[32rem] bg-black/80 backdrop-blur-sm rounded-sm shadow-xl ring-1 ring-white/20 overflow-hidden">
+          <div className="absolute right-3 top-3 bottom-3 md:top-auto md:right-8 md:bottom-8 lg:bottom-auto lg:top-1/2 lg:-translate-y-1/2 flex flex-col w-40 sm:w-56 md:w-72 lg:w-[26rem] xl:w-[32rem] bg-black/80 backdrop-blur-sm rounded-sm shadow-xl ring-1 ring-white/20 overflow-hidden">
             <div className="flex items-center justify-between gap-2 px-3 py-2">
               <span className="text-white/80 text-[10px] md:text-xs tracking-[0.2em] uppercase">
                 Video del predio
@@ -267,7 +267,7 @@ function PrediosTZ() {
               muted
               playsInline
               preload="metadata"
-              className="w-full aspect-video object-cover bg-black"
+              className="w-full flex-1 min-h-0 md:flex-none md:aspect-video object-cover bg-black"
             />
           </div>
         </div>
