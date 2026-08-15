@@ -1,3 +1,4 @@
+import { useCallback, useEffect, useRef, useState } from "react";
 import Header from "../../Componentes/Header";
 
 /* ---------- Datos reales del proyecto (ficha de inversión) ---------- */
@@ -7,17 +8,20 @@ const datos = [
   ["300 m", "A la autopista México–Pachuca"],
   ["20–25 min", "Al aeropuerto AIFA"],
   ["40–45 min", "A la Ciudad de México"],
-  ["Tren", "Suburbano"],
+  ["Tren", "Tren Felipe Ángeles (CDMX–Pachuca)"],
 ];
 
 // Sección 01 · Ubicación y conectividad (Pág. 02–05)
 const corredores = [
-  ["85D", "Autopista México–Pachuca"],
-  ["AIFA", "Aeropuerto · 20–25 min"],
-  ["40D", "Corredor carretero"],
-  ["57", "Corredor carretero"],
-  ["TREN", "Tren Felipe Ángeles"],
-  ["CEM", "Corredor carretero"],
+  ["85D", "México – Pachuca", "Autopista a 300 m del predio"],
+  ["57", "México – Querétaro", "Corredor industrial hacia el Bajío"],
+  ["40D", "Arco Norte", "Libramiento que enlaza el centro del país"],
+  ["150D", "México – Puebla", "Salida al sureste y al Puerto de Veracruz"],
+  ["CEM", "Circuito Exterior Mexiquense", "Conexión con la ZMVM sin cruzar la ciudad"],
+  ["AIFA", "Aeropuerto Felipe Ángeles", "20–25 min"],
+  ["AICM", "Aeropuerto Internacional de la CDMX", "40–45 min"],
+  ["CEDA", "Central de Abastos Miguel Hidalgo", "+26 ha · 500 bodegas · conecta 6 estados"],
+  ["TREN", "Tren Felipe Ángeles", "CDMX – AIFA – Pachuca"],
 ];
 
 // Sección 02 · El entorno y vecinos (Pág. 06–08)
@@ -32,10 +36,10 @@ const vecinos = [
 
 // Sección 04 · Suelo, topografía y relieve (Pág. 16–22)
 const imgTopografia = [
-  "/img/IMG_Rocha_1.jpg",
-  "/img/IMG_Rocha_2.jpg",
-  "/img/IMG_Rocha_3.jpg",
-  "/img/IMG_Rocha_4.jpg",
+  "/img/IMG_Rocha_1.png",
+  "/img/IMG_Rocha_2.png",
+  "/img/IMG_Rocha_3.png",
+  "/img/IMG_Rocha_4.png",
 ];
 const chipsTopografia = [
   "Relieve plano",
@@ -82,7 +86,134 @@ function Chip({ children }) {
   );
 }
 
+// Visor para abrir cada imagen del terreno en grande
+function Lightbox({ imagenes, indice, onClose, onCambiar }) {
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.key === "Escape") onClose();
+      if (e.key === "ArrowRight") onCambiar(1);
+      if (e.key === "ArrowLeft") onCambiar(-1);
+    };
+    window.addEventListener("keydown", onKey);
+    const overflowPrevio = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.body.style.overflow = overflowPrevio;
+    };
+  }, [onClose, onCambiar]);
+
+  return (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={`Vista del terreno ${indice + 1} de ${imagenes.length}`}
+      onClick={onClose}
+      className="fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4 md:p-10"
+    >
+      <button
+        onClick={onClose}
+        aria-label="Cerrar"
+        className="absolute top-4 right-4 md:top-6 md:right-6 text-white/80 hover:text-white text-3xl leading-none px-3 py-1"
+      >
+        ×
+      </button>
+
+      <button
+        onClick={(e) => { e.stopPropagation(); onCambiar(-1); }}
+        aria-label="Imagen anterior"
+        className="absolute left-2 md:left-6 text-white/80 hover:text-white text-4xl leading-none px-3 py-2"
+      >
+        ‹
+      </button>
+
+      <img
+        src={imagenes[indice]}
+        alt={`Vista del terreno ${indice + 1}`}
+        onClick={(e) => e.stopPropagation()}
+        className="max-h-full max-w-full object-contain rounded-sm"
+      />
+
+      <button
+        onClick={(e) => { e.stopPropagation(); onCambiar(1); }}
+        aria-label="Imagen siguiente"
+        className="absolute right-2 md:right-6 text-white/80 hover:text-white text-4xl leading-none px-3 py-2"
+      >
+        ›
+      </button>
+
+      <p className="absolute bottom-5 text-white/70 text-sm tracking-widest">
+        {indice + 1} / {imagenes.length}
+      </p>
+    </div>
+  );
+}
+
+// Video del predio en grande, continuando desde donde iba la miniatura
+function VideoModal({ desdeSegundo, onClose }) {
+  const videoRef = useRef(null);
+
+  useEffect(() => {
+    const onKey = (e) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", onKey);
+    const overflowPrevio = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.body.style.overflow = overflowPrevio;
+    };
+  }, [onClose]);
+
+  return (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Video del predio"
+      onClick={onClose}
+      className="fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4 md:p-10"
+    >
+      <button
+        onClick={onClose}
+        aria-label="Cerrar video"
+        className="absolute top-4 right-4 md:top-6 md:right-6 text-white/80 hover:text-white text-3xl leading-none px-3 py-1"
+      >
+        ×
+      </button>
+      <video
+        ref={videoRef}
+        src="/img/video.mp4"
+        controls
+        autoPlay
+        playsInline
+        onLoadedMetadata={() => {
+          if (videoRef.current) videoRef.current.currentTime = desdeSegundo;
+        }}
+        onClick={(e) => e.stopPropagation()}
+        className="max-h-full w-full max-w-5xl rounded-sm bg-black"
+      />
+    </div>
+  );
+}
+
 function PrediosTZ() {
+  const [imgAbierta, setImgAbierta] = useState(null);
+  const [videoAbierto, setVideoAbierto] = useState(false);
+  const miniVideoRef = useRef(null);
+
+  const abrirVideo = () => {
+    miniVideoRef.current?.pause();
+    setVideoAbierto(true);
+  };
+
+  const cambiarImg = useCallback(
+    (paso) =>
+      setImgAbierta((i) =>
+        i === null ? i : (i + paso + imgTopografia.length) % imgTopografia.length
+      ),
+    []
+  );
+  const cerrarImg = useCallback(() => setImgAbierta(null), []);
+
   return (
     <>
       <Header />
@@ -98,7 +229,8 @@ function PrediosTZ() {
           </p>
           <div className="flex flex-col md:flex-row justify-end gap-6 md:gap-8 mt-8">
             <p className="w-full md:w-[50%] text-base sm:text-lg lg:text-xl text-muted">
-              Ubicado en Tolcayuca, Hidalgo, dentro de la Zona PLATAH (ZMP / ZMVM),
+              Ubicado en Tolcayuca, Hidalgo, dentro de la Zona PLATAH (Zona
+              Metropolitana de Pachuca / Zona Metropolitana del Valle de México),
               a apenas 300 m de la autopista México – Pachuca y con acceso inmediato
               a la carretera Tolcayuca – Zapotlán.
             </p>
@@ -109,14 +241,43 @@ function PrediosTZ() {
           </div>
         </section>
 
-        <img src="/img/Hero_Img_Rocha.jpg" alt="Predio de 5 hectáreas en Tolcayuca, Hidalgo" className="w-full aspect-16/9 object-cover mt-[4rem]" />
+        {/* Imagen principal con el video del predio en miniatura */}
+        <div className="relative w-full mt-[4rem]">
+          <img src="/img/Hero_Img_Rocha.jpg" alt="Predio de 5 hectáreas en Tolcayuca, Hidalgo" className="w-full aspect-16/9 object-cover" />
+
+          <div className="absolute right-4 bottom-4 md:right-8 md:bottom-8 lg:bottom-auto lg:top-1/2 lg:-translate-y-1/2 w-40 sm:w-56 md:w-72 lg:w-[26rem] xl:w-[32rem] bg-black/80 backdrop-blur-sm rounded-sm shadow-xl ring-1 ring-white/20 overflow-hidden">
+            <div className="flex items-center justify-between gap-2 px-3 py-2">
+              <span className="text-white/80 text-[10px] md:text-xs tracking-[0.2em] uppercase">
+                Video del predio
+              </span>
+              <button
+                type="button"
+                onClick={abrirVideo}
+                aria-label="Ver el video en grande"
+                title="Ver en grande"
+                className="text-white/70 hover:text-white text-xs md:text-sm leading-none px-2 py-1"
+              >
+                ⤢
+              </button>
+            </div>
+            <video
+              ref={miniVideoRef}
+              src="/img/video.mp4"
+              controls
+              muted
+              playsInline
+              preload="metadata"
+              className="w-full aspect-video object-cover bg-black"
+            />
+          </div>
+        </div>
 
         {/* Ficha de inversión */}
         <section className="px-6 md:px-[8rem] py-10 md:py-[4rem] grid md:grid-cols-3 gap-8 md:gap-10">
           {[
             ["Superficie", "5 hectáreas · 50,000 m²"],
             ["Ubicación", "Tolcayuca, Hidalgo"],
-            ["Zona", "PLATAH · ZMP / ZMVM"],
+            ["Zona", "PLATAH · Zona Metropolitana de Pachuca / Zona Metropolitana del Valle de México"],
           ].map(([k, v]) => (
             <div key={k}>
               <p className="text-primary text-xs tracking-[0.25em] uppercase">{k}</p>
@@ -147,11 +308,14 @@ function PrediosTZ() {
                 Zona PLATAH, con conexión directa a los principales corredores.
               </p>
             </div>
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 md:gap-6">
-              {corredores.map(([code, label]) => (
-                <div key={code} className="bg-surface rounded-sm p-5 md:p-6 flex flex-col justify-between aspect-square">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
+              {corredores.map(([code, title, detalle]) => (
+                <div key={code} className="bg-surface rounded-sm p-5 md:p-6 flex flex-col justify-between gap-6 min-h-[10rem] md:min-h-[12rem]">
                   <p className="text-2xl md:text-3xl lg:text-4xl font-semibold text-primary">{code}</p>
-                  <p className="text-xs md:text-sm text-muted leading-tight">{label}</p>
+                  <div>
+                    <p className="text-base md:text-lg leading-tight">{title}</p>
+                    <p className="text-xs md:text-sm text-muted leading-tight mt-1">{detalle}</p>
+                  </div>
                 </div>
               ))}
             </div>
@@ -198,9 +362,15 @@ function PrediosTZ() {
             {/* Imágenes IMG_Rocha 1–4 (antes divs negros) */}
             <div className="w-full my-[2rem] grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-[2rem]">
               {imgTopografia.map((img, i) => (
-                <div key={i} className="aspect-9/14 overflow-hidden rounded-sm bg-surface group">
+                <button
+                  key={i}
+                  type="button"
+                  onClick={() => setImgAbierta(i)}
+                  aria-label={`Abrir vista del terreno ${i + 1}`}
+                  className="aspect-9/14 overflow-hidden rounded-sm bg-surface group cursor-zoom-in focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                >
                   <img src={img} alt={`Vista del terreno ${i + 1}`} className="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
-                </div>
+                </button>
               ))}
             </div>
 
@@ -244,7 +414,7 @@ function PrediosTZ() {
         <section id="contacto" className="px-6 md:px-[4rem] py-10 md:py-[4rem] bg-black">
           <div className="rounded-xl relative w-full aspect-auto md:aspect-16/8 py-[7rem] md:py-0 rounded-sm flex flex-col justify-center items-center gap-14 md:gap-20 overflow-hidden">
             {/* Fondo: imagen del predio + overlay para legibilidad */}
-            <img src="/img/IMG_Rocha_2.jpg" alt="Predio de Rocha en Tolcayuca, Hidalgo" className="absolute inset-0 w-full h-full object-cover" />
+            <img src="/img/IMG_Rocha_2.png" alt="Predio de Rocha en Tolcayuca, Hidalgo" className="absolute inset-0 w-full h-full object-cover" />
             <div className="absolute inset-0 bg-black/55" />
 
             
@@ -260,6 +430,22 @@ function PrediosTZ() {
           </div>
         </section>
       </div>
+
+      {videoAbierto && (
+        <VideoModal
+          desdeSegundo={miniVideoRef.current?.currentTime ?? 0}
+          onClose={() => setVideoAbierto(false)}
+        />
+      )}
+
+      {imgAbierta !== null && (
+        <Lightbox
+          imagenes={imgTopografia}
+          indice={imgAbierta}
+          onClose={cerrarImg}
+          onCambiar={cambiarImg}
+        />
+      )}
     </>
   );
 }

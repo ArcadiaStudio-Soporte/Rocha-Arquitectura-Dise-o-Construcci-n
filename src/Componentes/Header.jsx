@@ -31,7 +31,11 @@ function Header() {
         scrolled ? "bg-black/75 backdrop-blur-md" : "bg-black"
       }`;
 
-  const logoSrc = isHome ? "/LogoRochaDark.png" : "/LogoRocha.png";
+  // En Home el logo va sobre un bloque negro, así que usa la versión clara.
+  const logoSrc = "/LogoRocha.png";
+  const logoBox = isHome
+    ? "bg-black self-stretch px-5 md:px-7"
+    : "";
   const navLink = isHome
     ? "text-muted hover:text-ink"
     : "text-white/70 hover:text-white";
@@ -50,7 +54,7 @@ function Header() {
     <header className={`sticky top-0 z-50 w-full ${headerBg}`}>
       <div className="w-full px-6 md:px-10 h-16 md:h-20 flex items-center justify-between">
         {/* Logo */}
-        <a href="/" className="flex items-center leading-none">
+        <a href="/" className={`flex items-center leading-none ${logoBox}`}>
           <img
             src={logoSrc}
             alt="Rocha Arquitectura"

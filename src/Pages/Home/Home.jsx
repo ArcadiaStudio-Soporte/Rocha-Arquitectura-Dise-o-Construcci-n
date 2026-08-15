@@ -39,8 +39,8 @@ function Home() {
 
         {/* Coordenadas / anotación */}
         <div className="hidden md:flex absolute top-28 right-10 flex-col items-end gap-1 text-white/80 text-xs tracking-[0.25em] rise" style={{ animationDelay: "0.5s" }}>
-          <span>20°00′ N · 98°55′ O</span>
-          <span className="text-white/80">TOLCAYUCA · HIDALGO</span>
+          <span>20°07′ N · 98°44′ O</span>
+          <span className="text-white/80">PACHUCA · HIDALGO</span>
         </div>
 
         <div className="relative w-full px-6 md:px-10 pb-14 md:pb-20">
@@ -48,8 +48,13 @@ function Home() {
             <span className="h-px w-10 bg-white" />
             Arquitectura · Diseño · Construcción
           </p>
-          <h1 className="rise font-semibold leading-[0.85] text-[18vw] md:text-[13vw] lg:text-[11rem] tracking-tight text-white" style={{ animationDelay: "0.2s" }}>
-            ROCHA
+          <h1 className="rise" style={{ animationDelay: "0.2s" }}>
+            <span className="sr-only">Rocha · Arquitectura, Diseño y Construcción</span>
+            <img
+              src="/LogoRocha.png"
+              alt="Rocha Arquitectura"
+              className="w-[75vw] md:w-[55vw] lg:w-[40rem] max-w-full h-auto object-contain object-left"
+            />
           </h1>
           <div className="rise mt-6 flex flex-col lg:flex-row lg:items-end lg:justify-between gap-8" style={{ animationDelay: "0.35s" }}>
             <p className="max-w-xl text-lg md:text-xl text-white leading-snug">
@@ -81,7 +86,7 @@ function Home() {
               <span className="text-muted"> nunca de una plantilla.</span>
             </p>
             <p className="mt-8 max-w-2xl text-muted text-lg leading-relaxed">
-              Somos un equipo de arquitectos y constructores asentado en Tolcayuca,
+              Somos un equipo de arquitectos y constructores asentado en Pachuca,
               Hidalgo. Integramos diseño, ejecución de obra y venta de suelo bajo un
               mismo techo, para que tu proyecto avance sin intermediarios.
             </p>
@@ -109,7 +114,7 @@ function Home() {
 
       {/* ---------- EL TERRENO (vista aérea real) ---------- */}
       <section id="terreno" className="relative w-full min-h-[70vh] flex items-end overflow-hidden p-[0] md:p-[4rem]">
-        <img src="/img/IMG_Rocha_4.jpg" alt="Vista aérea del corredor México–Pachuca junto al predio en Tolcayuca" className="absolute inset-0 w-full h-full object-cover" />
+        <img src="/img/IMG_Rocha_4.png" alt="Vista aérea del corredor México–Pachuca junto al predio en Tolcayuca" className="absolute inset-0 w-full h-full object-cover" />
         <div className="absolute inset-x-0 bottom-0 h-3/4 bg-gradient-to-t from-black via-black/85 to-transparent" />
         <div className="relative w-full px-6 md:px-10 py-14 md:py-20">
           <p className="text-white text-xs tracking-[0.3em] uppercase mb-5">El terreno</p>
@@ -181,7 +186,7 @@ function Home() {
           </div>
           <div className="lg:col-span-5 lg:pl-10 flex flex-col justify-center gap-8">
             {[
-              ["Estudio", "Tolcayuca, Hidalgo · México"],
+              ["Estudio", "Pachuca, Hidalgo · México"],
               ["Correo", "contacto@rocha.mx"],
               ["Teléfono", "+52 771 000 0000"],
               ["Horario", "Lun–Sáb · 9:00–18:00"],
@@ -199,7 +204,7 @@ function Home() {
       <footer className="w-full px-6 md:px-10 py-10 border-t border-line bg-[#FFFCF5]">
         <div className="flex flex-col md:flex-row items-center justify-between gap-4 text-muted text-sm">
           <span className="tracking-[0.25em] text-ink font-semibold">ROCHA · ARQUITECTURA</span>
-          <span>© {new Date().getFullYear()} Rocha. Tolcayuca, Hidalgo.</span>
+          <span>© {new Date().getFullYear()} Rocha. Pachuca, Hidalgo.</span>
         </div>
       </footer>
     </div>
