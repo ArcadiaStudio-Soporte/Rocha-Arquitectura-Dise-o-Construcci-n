@@ -6,6 +6,7 @@
     "module": "esnext",
     "types": ["vite/client"],
     "allowArbitraryExtensions": true,
+    "allowJs": true,
     "skipLibCheck": true,
     /* Las páginas y componentes están en .jsx: permite importarlos sin error TS7016 */
     "allowJs": true,
